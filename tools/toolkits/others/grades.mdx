@@ -1,0 +1,63 @@
+---
+title: Grades.com
+description: "GradesTools let an Agent search a business's Google reviews and other customer reviews, summarize ratings, draft replies and send review requests with Grades.com."
+---
+
+[**GradesTools**](https://pypi.org/project/agno-grades/) enable an Agent to work with the customer reviews of a business on [Grades.com](https://www.grades.com), the review management platform that collects reviews from Google and other review sites in one place. The toolkit is published as the `agno-grades` package.
+
+## Prerequisites
+
+The following example requires the `agno-grades` and `openai` libraries and a Grades.com API key, which you can create at [my.grades.com > Reviews MCP](https://my.grades.com/connect).
+
+```shell
+uv pip install -U agno-grades openai
+```
+
+```shell
+export GRADES_API_KEY=***
+export OPENAI_API_KEY=***
+```
+
+## Example
+
+The following agent finds the reviews that still need a reply and drafts a reply for each one. Drafts are text only: nothing is posted to a review site.
+
+```python grades_tools.py
+from agno.agent import Agent
+from agno.models.openai import OpenAIResponses
+from agno_grades import GradesTools
+
+agent = Agent(
+    model=OpenAIResponses(id="gpt-5.2"),
+    tools=[GradesTools(add_instructions=True)],
+    markdown=True,
+)
+
+agent.print_response(
+    "Find the reviews from the last 7 days that still need a reply and draft a reply for each one."
+)
+```
+
+## Toolkit Params
+
+| Parameter   | Type            | Default | Description                                                                   |
+| ----------- | --------------- | ------- | ----------------------------------------------------------------------------- |
+| `api_key`   | `Optional[str]` | `None`  | Grades.com API key. Uses the `GRADES_API_KEY` environment variable if not set. |
+| `read_only` | `bool`          | `False` | Keep only `list_businesses`, `search_reviews` and `review_summary`.           |
+
+## Toolkit Functions
+
+| Function              | Description                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `list_businesses`     | Lists the businesses (locations) the API key can reach, with the ID the other functions need.                 |
+| `search_reviews`      | Searches the reviews of one business by words, star rating, date, or only those that still need a reply.      |
+| `review_summary`      | Returns the review total, average rating, count per star and per review site for a period of up to 366 days. |
+| `draft_reply`         | Writes a suggested reply to one review. Nothing is saved or posted.                                           |
+| `send_review_request` | Emails one customer a request to leave a review. This sends a real email.                                     |
+
+`send_review_request` sends a real email: pass `read_only=True`, `exclude_tools=["send_review_request"]`, or `requires_confirmation_tools=["send_review_request"]` for [user confirmation](/hitl/user-confirmation) before each request. You can use `include_tools` or `exclude_tools` to modify the list of tools the agent has access to. Learn more about [selecting tools](/tools/selecting-tools).
+
+## Developer Resources
+
+- [Source code](https://github.com/smart-sites/agno-grades)
+- [PyPI package](https://pypi.org/project/agno-grades/)
